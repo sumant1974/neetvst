@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model OnlineUser {
+  uid        Int     @id @default(autoincrement())
+  email      String  @unique
+  username   String
+  password   String
+  first_name String?
+  contact_no String?
+
+  @@map("online_users")
+}
+
+model Exam {
+  id       Int    @id @default(autoincrement())
+  name     String
+  qns_no   Int
+  sec_time Int
+
+  examUsers ExamUser[]
+
+  @@map("exams")
+}
+
+model ExamUser {
+  id             Int @id @default(autoincrement())
+  id_user        Int
+  id_exam        Int
+  pending_status Int
+
+  exams Exam @relation(fields: [id_exam], references: [id])
+
+  @@map("exam_users")
+}
+
+model QuestionLabel {
+  id         Int @id @default(autoincrement())
+  id_exam    Int
+  id_section Int
+
+  @@map("question_labels")
+}
+
+model Question {
+  id          Int @id @default(autoincrement())
+  description String
+  id_section  Int
+
+  propositions Proposition[]
+
+  @@map("questions")
+}
+
+model Proposition {
+  id          Int     @id @default(autoincrement())
+  id_question Int
+  option_text String
+  is_correct  Int
+
+  question Question @relation(fields: [id_question], references: [id])
+
+  @@map("propositions")
+}
